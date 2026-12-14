@@ -64,6 +64,7 @@ Toutes se lancent depuis la racine.
 | `bun run format` / `format:check`       | oxfmt                                                         |
 | `bun run knip`                          | Fichiers, exports et dépendances inutilisés                   |
 | `bun run services:up` / `services:down` | Démarre / arrête Postgres et Redis                            |
+| `bun run db:generate`                   | Régénère le client Prisma dans `apps/api/src/generated/`      |
 | `bun run db:migrate`                    | Crée et applique une migration après modif de `schema.prisma` |
 | `bun run db:seed` / `db:studio`         | Compte admin / interface Prisma Studio                        |
 | `bun run --cwd=apps/api test:e2e`       | Tests e2e de l'API (services lancés)                          |
