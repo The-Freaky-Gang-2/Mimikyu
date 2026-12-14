@@ -35,13 +35,14 @@ turbo.json          pipeline des tâches (build, dev, lint, check-types, test, d
 bun install
 cp apps/api/.env.example apps/api/.env
 cp apps/backoffice/.env.example apps/backoffice/.env
+bun run db:generate
 bun run services:up
 bun run db:migrate
 bun run db:seed
 bun run dev
 ```
 
-`bun install` installe aussi le hook git de commitlint. `db:seed` crée le compte admin défini par `SEED_ADMIN_EMAIL` et `SEED_ADMIN_PASSWORD` dans `apps/api/.env`.
+`bun install` installe aussi le hook git de commitlint. `db:generate` crée le client Prisma (`apps/api/src/generated/`), non versionné : sans lui, l'éditeur et le seed ne trouvent pas `PrismaClient`. `db:seed` crée le compte admin défini par `SEED_ADMIN_EMAIL` et `SEED_ADMIN_PASSWORD` dans `apps/api/.env`.
 
 | URL                             | Service                                                   |
 | ------------------------------- | --------------------------------------------------------- |
