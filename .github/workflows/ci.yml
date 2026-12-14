@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, lint, types, unit tests, build
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run knip
+      - run: bun turbo run lint check-types test build
+
+  e2e:
+    name: API e2e
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: mimikyu
+          POSTGRES_PASSWORD: mimikyu
+          POSTGRES_DB: mimikyu
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U mimikyu" --health-interval 2s --health-retries 15
+      redis:
+        image: redis:8-alpine
+        ports: ["6380:6379"]
+    env:
+      DATABASE_URL: postgresql://mimikyu:mimikyu@localhost:5433/mimikyu
+      REDIS_URL: redis://localhost:6380
+      BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      BETTER_AUTH_URL: http://localhost:3000
+      BACKOFFICE_URL: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun turbo run build --filter=@repo/shared
+      - run: bun run --cwd=apps/api db:generate
+      - run: bun run --cwd=apps/api db:deploy
+      - run: bun run --cwd=apps/api test:e2e

@@ -1,0 +1,11 @@
+{
+  "extends": "@repo/typescript-config/nestjs.json",
+  "compilerOptions": {
+    // Repeated from nestjs.json: `bun test` does not follow `extends` into a package for these two.
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["node", "bun"],
+    "outDir": "./dist",
+    "rootDir": "."
+  }
+}
